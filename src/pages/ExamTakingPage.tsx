@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { Clock, Flag, ChevronLeft, ChevronRight, CheckCircle2, XCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +16,7 @@ type AnswerState = { selected: number | null; checked: boolean; flagged: boolean
 
 export default function ExamTakingPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -41,12 +42,30 @@ export default function ExamTakingPage() {
         apiGetExams(),
       ]);
       const allQuestions = [...baseQuestions, ...customQuestions] as StoredQuestion[];
+
+      if (id === "custom") {
+        const idsParam = searchParams.get("ids") || "";
+        const selectedIds = idsParam
+          .split(",")
+          .map((s) => Number(s.trim()))
+          .filter((n) => Number.isFinite(n) && n > 0);
+        const qs = selectedIds.length > 0
+          ? allQuestions.filter((q) => selectedIds.includes(q.id))
+          : allQuestions;
+        setCustomExam(null);
+        setExamQuestions(qs);
+        setAnswers(qs.map(() => ({ selected: null, checked: false, flagged: false })));
+        setTimeLeft(Math.max(10, qs.length * 2) * 60);
+        setLoading(false);
+        return;
+      }
+
       const exam = customExams.find((e) => e.id === Number(id)) ?? null;
       setCustomExam(exam);
 
       const qs = exam
         ? allQuestions.filter((q) => exam.questionIds.includes(q.id)).slice(0, exam.questionCount)
-        : allQuestions.slice(0, 10) as StoredQuestion[];
+        : [];
 
       setExamQuestions(qs);
       setAnswers(qs.map(() => ({ selected: null, checked: false, flagged: false })));
@@ -54,10 +73,10 @@ export default function ExamTakingPage() {
       setLoading(false);
     }
     load();
-  }, [id]);
+  }, [id, searchParams]);
 
   const examMode = customExam?.mode ?? "practice";
-  const examTitle = customExam?.title ?? "Đề thi THPT QG Toán 2024";
+  const examTitle = id === "custom" ? "Luyện tập câu hỏi đã chọn" : (customExam?.title ?? "Bài thi");
 
   const handleSubmit = useCallback(async (auto = false) => {
     if (submitted || examQuestions.length === 0) return;
@@ -150,6 +169,23 @@ export default function ExamTakingPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (examQuestions.length === 0) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
+        <div className="surface-card p-8 space-y-3">
+          <h2 className="text-xl font-bold text-foreground">Chưa có câu hỏi để làm bài</h2>
+          <p className="text-sm text-muted-foreground">
+            Hãy thêm câu hỏi vào ngân hàng hoặc tạo đề thi mới trước khi bắt đầu luyện tập.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            <Button asChild className="rounded-xl"><Link to="/ngan-hang-cau-hoi">Ngân hàng câu hỏi</Link></Button>
+            <Button asChild variant="outline" className="rounded-xl"><Link to="/thi-thu">Danh sách đề thi</Link></Button>
+          </div>
+        </div>
       </div>
     );
   }

@@ -31,7 +31,8 @@ export default function ExamListPage() {
     load();
   }, []);
 
-  const allExams: (Exam | StoredExam)[] = [...exams, ...customExams];
+  const allExams: (Exam | StoredExam)[] = customExams;
+  const availableSubjects = Array.from(new Set(allExams.map((e) => e.subject).filter(Boolean))).sort((a, b) => a.localeCompare(b, "vi"));
 
   const filtered = allExams.filter((e) => {
     const modeOk = tab === "all" || e.mode === tab;
@@ -80,7 +81,7 @@ export default function ExamListPage() {
           <SelectTrigger className="w-[140px]"><SelectValue placeholder="Môn học" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tất cả môn</SelectItem>
-            {subjects.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+            {availableSubjects.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
         <Tabs value={tab} onValueChange={setTab}>

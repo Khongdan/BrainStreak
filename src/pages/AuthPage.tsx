@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { GraduationCap, Mail, Lock, User, Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 export default function AuthPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  if (user) { navigate("/", { replace: true }); return null; }
+  if (user) { return <Navigate to="/" replace />; }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4 py-8">

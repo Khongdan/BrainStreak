@@ -209,15 +209,15 @@ export default function CreateExamPage() {
                     <Textarea placeholder="Nhập nội dung câu hỏi..." value={newQ.text} onChange={(e) => setNewQ((p) => ({ ...p, text: e.target.value }))} />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    {["opt0", "opt1", "opt2", "opt3"].map((k, i) => (
+                    {(["opt0", "opt1", "opt2", "opt3"] as const).map((k, i) => (
                       <div key={k} className="space-y-1">
                         <Label>Đáp án {String.fromCharCode(65 + i)}</Label>
-                        <Input placeholder={`Đáp án ${String.fromCharCode(65 + i)}`} value={(newQ as any)[k]}
+                        <Input placeholder={`Đáp án ${String.fromCharCode(65 + i)}`} value={newQ[k]}
                           onChange={(e) => setNewQ((p) => ({ ...p, [k]: e.target.value }))} />
                       </div>
                     ))}
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="space-y-1">
                       <Label>Đáp án đúng</Label>
                       <Select value={String(newQ.correct)} onValueChange={(v) => setNewQ((p) => ({ ...p, correct: parseInt(v) }))}>
@@ -228,11 +228,21 @@ export default function CreateExamPage() {
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label>Môn học</Label>
-                      <Select value={newQ.subject} onValueChange={(v) => setNewQ((p) => ({ ...p, subject: v }))}>
-                        <SelectTrigger><SelectValue placeholder="Chọn môn" /></SelectTrigger>
-                        <SelectContent>{subjects.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                      </Select>
+                      <Label>Môn học *</Label>
+                      <Input
+                        list="subject-suggestions"
+                        placeholder="Nhập môn bất kỳ..."
+                        value={newQ.subject}
+                        onChange={(e) => setNewQ((p) => ({ ...p, subject: e.target.value }))}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Chủ đề / Bài học</Label>
+                      <Input
+                        placeholder="VD: Bài 1, Chương 2..."
+                        value={newQ.topic}
+                        onChange={(e) => setNewQ((p) => ({ ...p, topic: e.target.value }))}
+                      />
                     </div>
                     <div className="space-y-1">
                       <Label>Độ khó</Label>
@@ -242,6 +252,9 @@ export default function CreateExamPage() {
                       </Select>
                     </div>
                   </div>
+                  <datalist id="subject-suggestions">
+                    {subjects.map((s) => <option key={s} value={s} />)}
+                  </datalist>
                   <div className="space-y-1">
                     <Label>Giải thích đáp án</Label>
                     <Textarea placeholder="Giải thích tại sao đáp án đúng..." value={newQ.explanation} onChange={(e) => setNewQ((p) => ({ ...p, explanation: e.target.value }))} />
@@ -319,11 +332,13 @@ export default function CreateExamPage() {
           <CardContent className="p-6 space-y-5">
             <div className="space-y-2"><Label>Tên bài thi *</Label><Input placeholder="VD: Đề thi THPT QG Toán 2024" value={examTitle} onChange={(e) => setExamTitle(e.target.value)} /></div>
             <div className="space-y-2">
-              <Label>Môn học *</Label>
-              <Select value={examSubject} onValueChange={setExamSubject}>
-                <SelectTrigger><SelectValue placeholder="Chọn môn" /></SelectTrigger>
-                <SelectContent>{subjects.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
+              <Label>Môn học / Lĩnh vực *</Label>
+              <Input
+                list="subject-suggestions"
+                placeholder="VD: Toán, Lập trình, Tiếng Nhật, Bài 1..."
+                value={examSubject}
+                onChange={(e) => setExamSubject(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label>Thời gian làm bài (phút)</Label>

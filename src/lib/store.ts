@@ -212,14 +212,7 @@ export function updateProgressAfterAttempt(attempt: ExamAttempt) {
   if (attempt.correct === attempt.correct + attempt.wrong + attempt.skipped && attempt.skipped === 0 && attempt.wrong === 0)
     earnBadge("perfect");
 
-  // Check 10-correct-in-a-row across recent attempts
-  const recent = attempts.slice(0, 5);
-  let streak10 = 0;
-  outer: for (const a of recent) {
-    for (const ans of a.answers) {
-      // we don't track per-answer correctness in streak easily — skip advanced check
-    }
-  }
+  // Skip advanced 10-in-a-row streak check since per-answer correctness isn't stored here
 
   save(KEYS.progress, prog);
 }
