@@ -68,8 +68,8 @@ router.post("/stats", auth, async (req, res) => {
     // SM-2
     const grade = wasCorrect ? 4 : 1;
     if (grade >= 3) {
-      if (stat.interval === 1) stat.interval = 1;
-      else if (stat.interval === 2) stat.interval = 6;
+      if (stat.attempts === 1) stat.interval = 1;
+      else if (stat.interval === 1) stat.interval = 6;
       else stat.interval = Math.round(stat.interval * stat.ease_factor);
       stat.ease_factor = Math.max(1.3, stat.ease_factor + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02));
     } else {

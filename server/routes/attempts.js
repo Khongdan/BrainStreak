@@ -38,7 +38,7 @@ router.post("/", auth, async (req, res) => {
   try {
     await client.query("BEGIN");
 
-    await client.query(
+    const insertRes = await client.query(
       `INSERT INTO attempts (id, user_id, exam_id, exam_title, subject, started_at, finished_at,
         duration_seconds, answers, score, correct, wrong, skipped, mode)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
@@ -48,8 +48,10 @@ router.post("/", auth, async (req, res) => {
        JSON.stringify(a.answers), a.score, a.correct, a.wrong, a.skipped, a.mode]
     );
 
-    // Cập nhật progress
-    await updateProgress(client, req.userId, a);
+    // Chỉ cập nhật progress khi lần làm bài thực sự mới (tránh cộng trùng EXP)
+    if (insertRes.rowCount > 0) {
+      await updateProgress(client, req.userId, a);
+    }
 
     await client.query("COMMIT");
     res.json({ ok: true });

@@ -1,0 +1,47 @@
+﻿# ============================================================
+#  systemd service â€“ BrainStreak Backend
+#  Thay tháº¿ cho PM2 náº¿u muá»‘n dĂ¹ng systemd thuáº§n
+#
+#  CĂ i Ä‘áº·t:
+#    sudo cp deploy/brainstreak.service /etc/systemd/system/
+#    sudo systemctl daemon-reload
+#    sudo systemctl enable brainstreak
+#    sudo systemctl start brainstreak
+# ============================================================
+
+[Unit]
+Description=BrainStreak â€“ Express API Server
+Documentation=https://github.com/your-repo/brainstreak
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+
+# Äá»•i Ä‘Æ°á»ng dáº«n cho Ä‘Ăºng vá»›i server cá»§a báº¡n
+WorkingDirectory=/opt/brainstreak/server
+ExecStart=/usr/bin/node /opt/brainstreak/server/index.js
+
+# Tá»± Ä‘á»™ng restart náº¿u crash
+Restart=always
+RestartSec=5s
+StartLimitInterval=60s
+StartLimitBurst=5
+
+# Load biáº¿n mĂ´i trÆ°á»ng tá»« .env
+EnvironmentFile=/opt/brainstreak/server/.env
+Environment=NODE_ENV=production
+
+# Giá»›i háº¡n tĂ i nguyĂªn
+MemoryLimit=300M
+CPUQuota=80%
+
+# Log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=brainstreak-server
+
+[Install]
+WantedBy=multi-user.target

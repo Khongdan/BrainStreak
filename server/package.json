@@ -1,7 +1,7 @@
 {
-  "name": "eduquiz-server",
+  "name": "brainstreak-server",
   "version": "1.0.0",
-  "description": "EduQuiz Pro – Express + PostgreSQL backend",
+  "description": "BrainStreak – Express backend (SQLite / PostgreSQL)",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {

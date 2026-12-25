@@ -1,19 +1,19 @@
-# ============================================================
-#  Nginx config – EduQuiz Pro
-#  File mẫu — install.sh sẽ tự điền thông tin vào
-#  Vị trí thật: /etc/nginx/sites-available/eduquiz
+﻿# ============================================================
+#  Nginx config â€“ BrainStreak
+#  File máº«u â€” install.sh sáº½ tá»± Ä‘iá»n thĂ´ng tin vĂ o
+#  Vá»‹ trĂ­ tháº­t: /etc/nginx/sites-available/brainstreak
 # ============================================================
 
 server {
     listen 80;
     server_name your-domain-or-ip;
 
-    # ── Bảo mật cơ bản ─────────────────────────────────────
+    # â”€â”€ Báº£o máº­t cÆ¡ báº£n â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-Content-Type-Options "nosniff";
     add_header X-XSS-Protection "1; mode=block";
 
-    # ── Gzip compression ────────────────────────────────────
+    # â”€â”€ Gzip compression â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
@@ -22,11 +22,11 @@ server {
         application/javascript application/json
         application/xml image/svg+xml;
 
-    # ── Frontend – phục vụ từ dist/ ─────────────────────────
-    root /path/to/eduquiz-fixed/dist;
+    # â”€â”€ Frontend â€“ phá»¥c vá»¥ tá»« dist/ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    root /path/to/brainstreak-fixed/dist;
     index index.html;
 
-    # Cache lâu dài cho assets có hash (Vite tự thêm hash vào tên file)
+    # Cache lĂ¢u dĂ i cho assets cĂ³ hash (Vite tá»± thĂªm hash vĂ o tĂªn file)
     location ~* \.(js|css|woff2|woff|ttf|eot)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
@@ -39,12 +39,12 @@ server {
         try_files $uri =404;
     }
 
-    # ── API – proxy tới Express backend ─────────────────────
+    # â”€â”€ API â€“ proxy tá»›i Express backend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     location /api/ {
         proxy_pass http://127.0.0.1:3001;
         proxy_http_version 1.1;
 
-        # Headers quan trọng
+        # Headers quan trá»ng
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
@@ -62,18 +62,18 @@ server {
         proxy_buffers      8 4k;
     }
 
-    # ── SPA fallback – React Router ─────────────────────────
-    # Mọi URL không khớp file tĩnh đều trả về index.html
+    # â”€â”€ SPA fallback â€“ React Router â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Má»i URL khĂ´ng khá»›p file tÄ©nh Ä‘á»u tráº£ vá» index.html
     location / {
         try_files $uri $uri/ /index.html;
     }
 
-    # ── Log ─────────────────────────────────────────────────
-    access_log /path/to/eduquiz-fixed/logs/nginx-access.log;
-    error_log  /path/to/eduquiz-fixed/logs/nginx-error.log warn;
+    # â”€â”€ Log â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    access_log /path/to/brainstreak-fixed/logs/nginx-access.log;
+    error_log  /path/to/brainstreak-fixed/logs/nginx-error.log warn;
 }
 
-# ── HTTPS với Certbot (uncomment sau khi có domain thật) ────
+# â”€â”€ HTTPS vá»›i Certbot (uncomment sau khi cĂ³ domain tháº­t) â”€â”€â”€â”€
 # server {
 #     listen 443 ssl http2;
 #     server_name your-domain.com;
@@ -82,7 +82,7 @@ server {
 #     ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
 #     ssl_protocols TLSv1.2 TLSv1.3;
 #
-#     # ... (nội dung giống block HTTP trên)
+#     # ... (ná»™i dung giá»‘ng block HTTP trĂªn)
 # }
 #
 # server {

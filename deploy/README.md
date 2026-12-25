@@ -1,134 +1,134 @@
-# EduQuiz Pro – Hướng dẫn Deploy Linux
+﻿# BrainStreak â€“ HÆ°á»›ng dáº«n Deploy Linux
 
-## Kiến trúc hệ thống
+## Kiáº¿n trĂºc há»‡ thá»‘ng
 
 ```
 Internet
-    │
-    ▼
-┌─────────────────────────────────────────┐
-│  Nginx :80                              │
-│  ├── /          → dist/ (React SPA)     │
-│  └── /api/      → localhost:3001        │
-└─────────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────┐
-│  Express.js :3001  (PM2)                │
-│  ├── /api/auth                          │
-│  ├── /api/questions                     │
-│  ├── /api/exams                         │
-│  ├── /api/attempts                      │
-│  └── /api/progress                      │
-└─────────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────┐
-│  PostgreSQL :5432                       │
-│  Database: eduquiz                      │
-└─────────────────────────────────────────┘
+    â”‚
+    â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  Nginx :80                              â”‚
+â”‚  â”œâ”€â”€ /          â†’ dist/ (React SPA)     â”‚
+â”‚  â””â”€â”€ /api/      â†’ localhost:3001        â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                      â”‚
+                      â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  Express.js :3001  (PM2)                â”‚
+â”‚  â”œâ”€â”€ /api/auth                          â”‚
+â”‚  â”œâ”€â”€ /api/questions                     â”‚
+â”‚  â”œâ”€â”€ /api/exams                         â”‚
+â”‚  â”œâ”€â”€ /api/attempts                      â”‚
+â”‚  â””â”€â”€ /api/progress                      â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                      â”‚
+                      â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  PostgreSQL :5432                       â”‚
+â”‚  Database: brainstreak                      â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-## Cách 1: Cài đặt tự động (Khuyến nghị)
+## CĂ¡ch 1: CĂ i Ä‘áº·t tá»± Ä‘á»™ng (Khuyáº¿n nghá»‹)
 
 ```bash
-# Copy project lên server
-scp -r eduquiz-fixed/ user@your-server:/opt/eduquiz
+# Copy project lĂªn server
+scp -r brainstreak-fixed/ user@your-server:/opt/brainstreak
 
-# SSH vào server
+# SSH vĂ o server
 ssh user@your-server
 
-# Chạy script cài đặt tự động
-cd /opt/eduquiz
+# Cháº¡y script cĂ i Ä‘áº·t tá»± Ä‘á»™ng
+cd /opt/brainstreak
 sudo bash deploy/install.sh
 ```
 
-Script tự động làm tất cả:
-- Cài Node.js 20, PostgreSQL, Nginx, PM2
-- Tạo database + user PostgreSQL ngẫu nhiên
-- Chạy schema.sql khởi tạo bảng
+Script tá»± Ä‘á»™ng lĂ m táº¥t cáº£:
+- CĂ i Node.js 20, PostgreSQL, Nginx, PM2
+- Táº¡o database + user PostgreSQL ngáº«u nhiĂªn
+- Cháº¡y schema.sql khá»Ÿi táº¡o báº£ng
 - Build frontend React
-- Cấu hình Nginx reverse proxy
-- Khởi động backend với PM2
-- Tạo script manage.sh để quản lý
+- Cáº¥u hĂ¬nh Nginx reverse proxy
+- Khá»Ÿi Ä‘á»™ng backend vá»›i PM2
+- Táº¡o script manage.sh Ä‘á»ƒ quáº£n lĂ½
 
 ---
 
-## Cách 2: Cài đặt thủ công từng bước
+## CĂ¡ch 2: CĂ i Ä‘áº·t thá»§ cĂ´ng tá»«ng bÆ°á»›c
 
-### Bước 1 – Cài Node.js 20
+### BÆ°á»›c 1 â€“ CĂ i Node.js 20
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
 sudo apt-get install -y nodejs
-node -v   # phải thấy v20.x.x
+node -v   # pháº£i tháº¥y v20.x.x
 ```
 
-### Bước 2 – Cài PostgreSQL
+### BÆ°á»›c 2 â€“ CĂ i PostgreSQL
 ```bash
 sudo apt-get install -y postgresql postgresql-contrib
 sudo systemctl enable postgresql
 sudo systemctl start postgresql
 ```
 
-### Bước 3 – Tạo database
+### BÆ°á»›c 3 â€“ Táº¡o database
 ```bash
 sudo -u postgres psql << SQL
-CREATE USER eduquiz_user WITH PASSWORD 'your_strong_password';
-CREATE DATABASE eduquiz OWNER eduquiz_user;
-GRANT ALL PRIVILEGES ON DATABASE eduquiz TO eduquiz_user;
+CREATE USER brainstreak_user WITH PASSWORD 'your_strong_password';
+CREATE DATABASE brainstreak OWNER brainstreak_user;
+GRANT ALL PRIVILEGES ON DATABASE brainstreak TO brainstreak_user;
 SQL
 
-# Khởi tạo bảng
-PGPASSWORD=your_strong_password psql -h localhost -U eduquiz_user -d eduquiz -f server/schema.sql
+# Khá»Ÿi táº¡o báº£ng
+PGPASSWORD=your_strong_password psql -h localhost -U brainstreak_user -d brainstreak -f server/schema.sql
 ```
 
-### Bước 4 – Cấu hình backend
+### BÆ°á»›c 4 â€“ Cáº¥u hĂ¬nh backend
 ```bash
 cd server
 cp .env.example .env
-nano .env  # điền DATABASE_URL và JWT_SECRET
+nano .env  # Ä‘iá»n DATABASE_URL vĂ  JWT_SECRET
 ```
 
 File `.env`:
 ```
-DATABASE_URL=postgresql://eduquiz_user:your_strong_password@localhost:5432/eduquiz
+DATABASE_URL=postgresql://brainstreak_user:your_strong_password@localhost:5432/brainstreak
 JWT_SECRET=random_string_at_least_32_chars
 PORT=3001
 NODE_ENV=production
 ```
 
-### Bước 5 – Cài PM2 và chạy backend
+### BÆ°á»›c 5 â€“ CĂ i PM2 vĂ  cháº¡y backend
 ```bash
 sudo npm install -g pm2
 cd server
 npm install --production
 pm2 start deploy/ecosystem.config.js
 pm2 save
-pm2 startup   # copy và chạy lệnh được in ra
+pm2 startup   # copy vĂ  cháº¡y lá»‡nh Ä‘Æ°á»£c in ra
 ```
 
-### Bước 6 – Build frontend
+### BÆ°á»›c 6 â€“ Build frontend
 ```bash
-cd /opt/eduquiz
+cd /opt/brainstreak
 echo "VITE_API_URL=http://your-server-ip/api" > .env.production
 npm install
 npm run build
 ```
 
-### Bước 7 – Cài và cấu hình Nginx
+### BÆ°á»›c 7 â€“ CĂ i vĂ  cáº¥u hĂ¬nh Nginx
 ```bash
 sudo apt-get install -y nginx
 
-# Copy config mẫu
-sudo cp deploy/nginx.conf.template /etc/nginx/sites-available/eduquiz
+# Copy config máº«u
+sudo cp deploy/nginx.conf.template /etc/nginx/sites-available/brainstreak
 
-# Sửa đường dẫn và domain
-sudo nano /etc/nginx/sites-available/eduquiz
+# Sá»­a Ä‘Æ°á»ng dáº«n vĂ  domain
+sudo nano /etc/nginx/sites-available/brainstreak
 
-# Kích hoạt
-sudo ln -s /etc/nginx/sites-available/eduquiz /etc/nginx/sites-enabled/
+# KĂ­ch hoáº¡t
+sudo ln -s /etc/nginx/sites-available/brainstreak /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl restart nginx
@@ -136,21 +136,21 @@ sudo systemctl restart nginx
 
 ---
 
-## Quản lý sau khi cài đặt
+## Quáº£n lĂ½ sau khi cĂ i Ä‘áº·t
 
 ```bash
-bash manage.sh start      # Khởi động
-bash manage.sh stop       # Dừng
-bash manage.sh restart    # Khởi động lại
-bash manage.sh status     # Xem trạng thái
+bash manage.sh start      # Khá»Ÿi Ä‘á»™ng
+bash manage.sh stop       # Dá»«ng
+bash manage.sh restart    # Khá»Ÿi Ä‘á»™ng láº¡i
+bash manage.sh status     # Xem tráº¡ng thĂ¡i
 bash manage.sh logs       # Xem log realtime
-bash manage.sh update     # Cập nhật code mới
+bash manage.sh update     # Cáº­p nháº­t code má»›i
 bash manage.sh db-backup  # Backup database
 ```
 
 ---
 
-## Thêm HTTPS với Let's Encrypt (Có domain thật)
+## ThĂªm HTTPS vá»›i Let's Encrypt (CĂ³ domain tháº­t)
 
 ```bash
 sudo apt-get install -y certbot python3-certbot-nginx
@@ -158,24 +158,24 @@ sudo certbot --nginx -d your-domain.com
 sudo systemctl reload nginx
 ```
 
-Certbot tự sửa nginx config và tự gia hạn certificate.
+Certbot tá»± sá»­a nginx config vĂ  tá»± gia háº¡n certificate.
 
 ---
 
-## Kiểm tra hệ thống
+## Kiá»ƒm tra há»‡ thá»‘ng
 
 ```bash
-# Backend đang chạy?
+# Backend Ä‘ang cháº¡y?
 curl http://localhost:3001/api/health
 # {"status":"ok","db":"connected"}
 
-# Nginx đang phục vụ?
+# Nginx Ä‘ang phá»¥c vá»¥?
 curl http://localhost/
-# HTML của trang chủ
+# HTML cá»§a trang chá»§
 
 # PM2 status
 pm2 status
 
-# PostgreSQL có kết nối?
-sudo -u postgres psql -d eduquiz -c "SELECT COUNT(*) FROM users;"
+# PostgreSQL cĂ³ káº¿t ná»‘i?
+sudo -u postgres psql -d brainstreak -c "SELECT COUNT(*) FROM users;"
 ```

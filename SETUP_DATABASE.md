@@ -1,4 +1,4 @@
-# EduQuiz Pro – Hướng dẫn cài đặt PostgreSQL
+# BrainStreak – Hướng dẫn cài đặt PostgreSQL
 
 ## Yêu cầu
 - Node.js 18+
@@ -13,7 +13,7 @@
 psql -U postgres
 
 # Tạo database
-CREATE DATABASE eduquiz;
+CREATE DATABASE brainstreak;
 \q
 ```
 
@@ -31,7 +31,7 @@ cp .env.example .env
 
 Mở file `server/.env` và chỉnh sửa:
 ```
-DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/eduquiz
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/brainstreak
 JWT_SECRET=your_random_secret_string_here
 PORT=3001
 ```
@@ -42,7 +42,7 @@ Khởi tạo schema database:
 npm run db:init
 
 # Cách 2: thủ công
-psql -U postgres -d eduquiz -f schema.sql
+psql -U postgres -d brainstreak -f schema.sql
 ```
 
 Chạy server:

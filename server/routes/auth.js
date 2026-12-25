@@ -20,13 +20,13 @@ router.post("/register", async (req, res) => {
     const existing = await db.query("SELECT id FROM users WHERE email = $1", [email.toLowerCase()]);
     if (existing.rows.length > 0) return res.status(409).json({ error: "Email này đã được đăng ký" });
 
-    const count = (await db.query("SELECT COUNT(*) FROM users")).rows[0].count;
+    const count = (await db.query("SELECT COUNT(*) AS count FROM users")).rows[0].count;
     const avatarColor = COLORS[Number(count) % COLORS.length];
     const passwordHash = await bcrypt.hash(password, 10);
 
     const { rows } = await db.query(
-      "INSERT INTO users (name, email, password_hash, avatar_color) VALUES ($1,$2,$3,$4) RETURNING id, name, email, avatar_color",
-      [name.trim(), email.toLowerCase(), passwordHash, avatarColor]
+      "INSERT INTO users (name, email, password_hash, avatar_color, role) VALUES ($1,$2,$3,$4,$5) RETURNING id, name, email, avatar_color, role",
+      [name.trim(), email.toLowerCase(), passwordHash, avatarColor, "user"]
     );
     const user = rows[0];
 
@@ -35,7 +35,7 @@ router.post("/register", async (req, res) => {
 
     res.json({
       token: makeToken(user.id),
-      user: { name: user.name, email: user.email, avatarColor: user.avatar_color },
+      user: { name: user.name, email: user.email, avatarColor: user.avatar_color, role: user.role || "user" },
     });
   } catch (err) {
     console.error(err);
@@ -61,7 +61,7 @@ router.post("/login", async (req, res) => {
 
     res.json({
       token: makeToken(user.id),
-      user: { name: user.name, email: user.email, avatarColor: user.avatar_color },
+      user: { name: user.name, email: user.email, avatarColor: user.avatar_color, role: user.role || "user" },
     });
   } catch (err) {
     console.error(err);

@@ -1,6 +1,6 @@
 @echo off
 echo ============================================
-echo  EduQuiz Pro - Khoi tao Bang PostgreSQL
+echo  BrainStreak - Khoi tao Bang PostgreSQL
 echo ============================================
 echo.
 
@@ -11,8 +11,10 @@ IF NOT EXIST ".env" (
     exit /b 1
 )
 
-REM Lay password tu DATABASE_URL trong .env
-for /f "tokens=2 delims==" %%a in ('findstr "DATABASE_URL" .env') do set DB_URL=%%a
+REM Doc DATABASE_URL tu .env (giu nguyen toan bo chuoi sau dau '=' dau tien)
+for /f "usebackq tokens=1,* delims==" %%a in (".env") do (
+    if /I "%%a"=="DATABASE_URL" set "DB_URL=%%b"
+)
 
 echo Dang khoi tao bang tu schema.sql...
 echo (Se hoi mat khau PostgreSQL neu can)

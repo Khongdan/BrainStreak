@@ -1,5 +1,5 @@
--- EduQuiz Pro – PostgreSQL Schema
--- Chạy: psql -U postgres -d eduquiz -f schema.sql
+-- BrainStreak – PostgreSQL Schema
+-- Chạy: psql -U postgres -d brainstreak -f schema.sql
 
 CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   email         VARCHAR(255) UNIQUE NOT NULL,
   password_hash VARCHAR(255)        NOT NULL,
   avatar_color  VARCHAR(20)         NOT NULL DEFAULT '#6366f1',
+  role          VARCHAR(20)         NOT NULL DEFAULT 'user',
   created_at    TIMESTAMPTZ         NOT NULL DEFAULT NOW()
 );
 

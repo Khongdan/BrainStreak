@@ -1,6 +1,6 @@
 @echo off
 echo ============================================
-echo  EduQuiz Pro - Cai dat Backend
+echo  BrainStreak - Cai dat Backend
 echo ============================================
 echo.
 

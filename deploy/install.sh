@@ -1,75 +1,75 @@
-#!/bin/bash
+﻿#!/bin/bash
 # ============================================================
-#  EduQuiz Pro – Script cài đặt tự động trên Linux
-#  Chạy: sudo bash deploy/install.sh
+#  BrainStreak â€“ Script cĂ i Ä‘áº·t tá»± Ä‘á»™ng trĂªn Linux
+#  Cháº¡y: sudo bash deploy/install.sh
 # ============================================================
 
-set -e  # Dừng nếu có lỗi
+set -e  # Dá»«ng náº¿u cĂ³ lá»—i
 
-# ── Màu sắc output ─────────────────────────────────────────
+# â”€â”€ MĂ u sáº¯c output â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 BLUE='\033[0;34m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
 
-log()     { echo -e "${GREEN}✓${NC} $1"; }
-info()    { echo -e "${BLUE}ℹ${NC} $1"; }
-warn()    { echo -e "${YELLOW}⚠${NC} $1"; }
-error()   { echo -e "${RED}✗ LỖI:${NC} $1"; exit 1; }
-section() { echo -e "\n${BOLD}${CYAN}── $1 ──────────────────────────────────${NC}"; }
+log()     { echo -e "${GREEN}âœ“${NC} $1"; }
+info()    { echo -e "${BLUE}â„¹${NC} $1"; }
+warn()    { echo -e "${YELLOW}â ${NC} $1"; }
+error()   { echo -e "${RED}âœ— Lá»–I:${NC} $1"; exit 1; }
+section() { echo -e "\n${BOLD}${CYAN}â”€â”€ $1 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€${NC}"; }
 
-# ── Kiểm tra root ──────────────────────────────────────────
+# â”€â”€ Kiá»ƒm tra root â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 if [ "$EUID" -ne 0 ]; then
-  error "Cần chạy với quyền root: sudo bash deploy/install.sh"
+  error "Cáº§n cháº¡y vá»›i quyá»n root: sudo bash deploy/install.sh"
 fi
 
-# ── Cấu hình ───────────────────────────────────────────────
+# â”€â”€ Cáº¥u hĂ¬nh â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_USER="${SUDO_USER:-eduquiz}"
+APP_USER="${SUDO_USER:-brainstreak}"
 DOMAIN="${DOMAIN:-localhost}"
 SERVER_PORT=3001
 
-echo -e "\n${BOLD}╔══════════════════════════════════════╗"
-echo -e "║   EduQuiz Pro – Linux Installer      ║"
-echo -e "╚══════════════════════════════════════╝${NC}"
+echo -e "\n${BOLD}â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—"
+echo -e "â•‘   BrainStreak â€“ Linux Installer      â•‘"
+echo -e "â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•${NC}"
 echo ""
-info "Thư mục ứng dụng : $APP_DIR"
-info "Người dùng hệ thống: $APP_USER"
+info "ThÆ° má»¥c á»©ng dá»¥ng : $APP_DIR"
+info "NgÆ°á»i dĂ¹ng há»‡ thá»‘ng: $APP_USER"
 info "Domain/IP         : $DOMAIN"
 echo ""
 
-# ── 1. Cập nhật hệ thống ───────────────────────────────────
-section "1. Cập nhật hệ thống"
+# â”€â”€ 1. Cáº­p nháº­t há»‡ thá»‘ng â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "1. Cáº­p nháº­t há»‡ thá»‘ng"
 apt-get update -qq
-log "Đã cập nhật package list"
+log "ÄĂ£ cáº­p nháº­t package list"
 
-# ── 2. Cài Node.js 20 ─────────────────────────────────────
-section "2. Cài đặt Node.js 20"
+# â”€â”€ 2. CĂ i Node.js 20 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "2. CĂ i Ä‘áº·t Node.js 20"
 if ! command -v node &>/dev/null || [[ "$(node -v)" != v20* ]]; then
   curl -fsSL https://deb.nodesource.com/setup_20.x | bash - 2>/dev/null
   apt-get install -y nodejs 2>/dev/null
-  log "Node.js $(node -v) đã được cài"
+  log "Node.js $(node -v) Ä‘Ă£ Ä‘Æ°á»£c cĂ i"
 else
-  log "Node.js $(node -v) đã có sẵn"
+  log "Node.js $(node -v) Ä‘Ă£ cĂ³ sáºµn"
 fi
 
-# ── 3. Cài PostgreSQL ──────────────────────────────────────
-section "3. Cài đặt PostgreSQL"
+# â”€â”€ 3. CĂ i PostgreSQL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "3. CĂ i Ä‘áº·t PostgreSQL"
 if ! command -v psql &>/dev/null; then
   apt-get install -y postgresql postgresql-contrib 2>/dev/null
   systemctl enable postgresql
   systemctl start postgresql
-  log "PostgreSQL đã được cài và khởi động"
+  log "PostgreSQL Ä‘Ă£ Ä‘Æ°á»£c cĂ i vĂ  khá»Ÿi Ä‘á»™ng"
 else
-  log "PostgreSQL $(psql --version | awk '{print $3}') đã có sẵn"
+  log "PostgreSQL $(psql --version | awk '{print $3}') Ä‘Ă£ cĂ³ sáºµn"
   systemctl start postgresql 2>/dev/null || true
 fi
 
-# ── 4. Tạo database ────────────────────────────────────────
-section "4. Tạo Database"
+# â”€â”€ 4. Táº¡o database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "4. Táº¡o Database"
 DB_PASSWORD=$(openssl rand -base64 20 | tr -d '/+=' | head -c 16)
-DB_NAME="eduquiz"
-DB_USER="eduquiz_user"
+DB_NAME="brainstreak"
+DB_USER="brainstreak_user"
 
-# Tạo user và database PostgreSQL
+# Táº¡o user vĂ  database PostgreSQL
 sudo -u postgres psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASSWORD';" 2>/dev/null || \
   sudo -u postgres psql -c "ALTER USER $DB_USER WITH PASSWORD '$DB_PASSWORD';"
 
@@ -78,33 +78,33 @@ sudo -u postgres psql -c "CREATE DATABASE $DB_NAME OWNER $DB_USER;" 2>/dev/null 
 
 sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE $DB_NAME TO $DB_USER;"
 
-# Khởi tạo schema
+# Khá»Ÿi táº¡o schema
 export PGPASSWORD="$DB_PASSWORD"
 psql -h localhost -U "$DB_USER" -d "$DB_NAME" -f "$APP_DIR/server/schema.sql"
 unset PGPASSWORD
 
-log "Database '$DB_NAME' đã được tạo và khởi tạo"
+log "Database '$DB_NAME' Ä‘Ă£ Ä‘Æ°á»£c táº¡o vĂ  khá»Ÿi táº¡o"
 
-# ── 5. Cài PM2 ─────────────────────────────────────────────
-section "5. Cài đặt PM2 (Process Manager)"
+# â”€â”€ 5. CĂ i PM2 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "5. CĂ i Ä‘áº·t PM2 (Process Manager)"
 if ! command -v pm2 &>/dev/null; then
   npm install -g pm2 --silent
-  log "PM2 đã được cài"
+  log "PM2 Ä‘Ă£ Ä‘Æ°á»£c cĂ i"
 else
-  log "PM2 $(pm2 -v) đã có sẵn"
+  log "PM2 $(pm2 -v) Ä‘Ă£ cĂ³ sáºµn"
 fi
 
-# ── 6. Cài Nginx ───────────────────────────────────────────
-section "6. Cài đặt Nginx"
+# â”€â”€ 6. CĂ i Nginx â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "6. CĂ i Ä‘áº·t Nginx"
 if ! command -v nginx &>/dev/null; then
   apt-get install -y nginx 2>/dev/null
-  log "Nginx đã được cài"
+  log "Nginx Ä‘Ă£ Ä‘Æ°á»£c cĂ i"
 else
-  log "Nginx $(nginx -v 2>&1 | awk -F/ '{print $2}') đã có sẵn"
+  log "Nginx $(nginx -v 2>&1 | awk -F/ '{print $2}') Ä‘Ă£ cĂ³ sáºµn"
 fi
 
-# ── 7. Tạo file .env cho backend ──────────────────────────
-section "7. Cấu hình Backend"
+# â”€â”€ 7. Táº¡o file .env cho backend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "7. Cáº¥u hĂ¬nh Backend"
 JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')
 
 cat > "$APP_DIR/server/.env" << ENV
@@ -115,36 +115,36 @@ NODE_ENV=production
 FRONTEND_URL=http://${DOMAIN}
 ENV
 
-log "File server/.env đã được tạo"
+log "File server/.env Ä‘Ă£ Ä‘Æ°á»£c táº¡o"
 
-# ── 8. Cài dependencies backend ───────────────────────────
-section "8. Cài đặt dependencies Backend"
+# â”€â”€ 8. CĂ i dependencies backend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "8. CĂ i Ä‘áº·t dependencies Backend"
 cd "$APP_DIR/server"
 npm install --production --silent
-log "Dependencies backend đã được cài"
+log "Dependencies backend Ä‘Ă£ Ä‘Æ°á»£c cĂ i"
 
-# ── 9. Build frontend ─────────────────────────────────────
+# â”€â”€ 9. Build frontend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 section "9. Build Frontend"
 cd "$APP_DIR"
 
-# Tạo .env cho frontend
+# Táº¡o .env cho frontend
 cat > "$APP_DIR/.env.production" << ENVFE
 VITE_API_URL=http://${DOMAIN}/api
 ENVFE
 
 npm install --silent
 npm run build
-log "Frontend đã được build → thư mục dist/"
+log "Frontend Ä‘Ă£ Ä‘Æ°á»£c build â†’ thÆ° má»¥c dist/"
 
-# ── 10. Cấu hình PM2 ──────────────────────────────────────
-section "10. Khởi động Backend với PM2"
+# â”€â”€ 10. Cáº¥u hĂ¬nh PM2 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "10. Khá»Ÿi Ä‘á»™ng Backend vá»›i PM2"
 cd "$APP_DIR/server"
 
-# Dừng instance cũ nếu có
-pm2 delete eduquiz-server 2>/dev/null || true
+# Dá»«ng instance cÅ© náº¿u cĂ³
+pm2 delete brainstreak-server 2>/dev/null || true
 
 pm2 start index.js \
-  --name "eduquiz-server" \
+  --name "brainstreak-server" \
   --restart-delay 3000 \
   --max-memory-restart 300M \
   --log "$APP_DIR/logs/server.log" \
@@ -153,13 +153,13 @@ pm2 start index.js \
 pm2 save
 pm2 startup systemd -u root --hp /root 2>/dev/null | tail -1 | bash 2>/dev/null || true
 
-log "PM2 đã khởi động eduquiz-server"
+log "PM2 Ä‘Ă£ khá»Ÿi Ä‘á»™ng brainstreak-server"
 
-# ── 11. Cấu hình Nginx ────────────────────────────────────
-section "11. Cấu hình Nginx"
+# â”€â”€ 11. Cáº¥u hĂ¬nh Nginx â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "11. Cáº¥u hĂ¬nh Nginx"
 mkdir -p "$APP_DIR/logs"
 
-cat > /etc/nginx/sites-available/eduquiz << NGINX
+cat > /etc/nginx/sites-available/brainstreak << NGINX
 server {
     listen 80;
     server_name ${DOMAIN};
@@ -169,18 +169,18 @@ server {
     gzip_types text/plain text/css application/javascript application/json image/svg+xml;
     gzip_min_length 1024;
 
-    # Frontend – phục vụ file tĩnh từ dist/
+    # Frontend â€“ phá»¥c vá»¥ file tÄ©nh tá»« dist/
     root ${APP_DIR}/dist;
     index index.html;
 
-    # Cache assets tĩnh (JS, CSS, images)
+    # Cache assets tÄ©nh (JS, CSS, images)
     location ~* \.(js|css|png|jpg|jpeg|svg|ico|woff2)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
         try_files \$uri =404;
     }
 
-    # API – proxy tới Express backend
+    # API â€“ proxy tá»›i Express backend
     location /api/ {
         proxy_pass http://127.0.0.1:${SERVER_PORT};
         proxy_http_version 1.1;
@@ -191,7 +191,7 @@ server {
         proxy_read_timeout 60s;
     }
 
-    # SPA fallback – trả về index.html cho mọi route
+    # SPA fallback â€“ tráº£ vá» index.html cho má»i route
     location / {
         try_files \$uri \$uri/ /index.html;
     }
@@ -202,18 +202,18 @@ server {
 }
 NGINX
 
-# Kích hoạt site
-ln -sf /etc/nginx/sites-available/eduquiz /etc/nginx/sites-enabled/eduquiz
+# KĂ­ch hoáº¡t site
+ln -sf /etc/nginx/sites-available/brainstreak /etc/nginx/sites-enabled/brainstreak
 rm -f /etc/nginx/sites-enabled/default 2>/dev/null || true
 
-# Kiểm tra config nginx
+# Kiá»ƒm tra config nginx
 nginx -t
 systemctl enable nginx
 systemctl restart nginx
-log "Nginx đã được cấu hình và khởi động lại"
+log "Nginx Ä‘Ă£ Ä‘Æ°á»£c cáº¥u hĂ¬nh vĂ  khá»Ÿi Ä‘á»™ng láº¡i"
 
-# ── 12. Tạo script quản lý ────────────────────────────────
-section "12. Tạo script quản lý"
+# â”€â”€ 12. Táº¡o script quáº£n lĂ½ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "12. Táº¡o script quáº£n lĂ½"
 cat > "$APP_DIR/manage.sh" << 'MANAGE'
 #!/bin/bash
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -222,85 +222,85 @@ APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 case "$1" in
   start)
-    echo -e "${GREEN}Khởi động EduQuiz...${NC}"
-    pm2 start eduquiz-server
+    echo -e "${GREEN}Khá»Ÿi Ä‘á»™ng brainstreak...${NC}"
+    pm2 start brainstreak-server
     systemctl start nginx
     ;;
   stop)
-    echo -e "${YELLOW}Dừng EduQuiz...${NC}"
-    pm2 stop eduquiz-server
+    echo -e "${YELLOW}Dá»«ng brainstreak...${NC}"
+    pm2 stop brainstreak-server
     ;;
   restart)
-    echo -e "${BLUE}Khởi động lại EduQuiz...${NC}"
-    pm2 restart eduquiz-server
+    echo -e "${BLUE}Khá»Ÿi Ä‘á»™ng láº¡i brainstreak...${NC}"
+    pm2 restart brainstreak-server
     systemctl reload nginx
     ;;
   status)
-    echo -e "${BLUE}── Trạng thái Backend (PM2) ──${NC}"
-    pm2 show eduquiz-server
-    echo -e "\n${BLUE}── Trạng thái Nginx ──${NC}"
+    echo -e "${BLUE}â”€â”€ Tráº¡ng thĂ¡i Backend (PM2) â”€â”€${NC}"
+    pm2 show brainstreak-server
+    echo -e "\n${BLUE}â”€â”€ Tráº¡ng thĂ¡i Nginx â”€â”€${NC}"
     systemctl status nginx --no-pager -l
     ;;
   logs)
-    echo -e "${BLUE}── Log Backend ──${NC}"
-    pm2 logs eduquiz-server --lines 50
+    echo -e "${BLUE}â”€â”€ Log Backend â”€â”€${NC}"
+    pm2 logs brainstreak-server --lines 50
     ;;
   update)
-    echo -e "${BLUE}Cập nhật EduQuiz...${NC}"
+    echo -e "${BLUE}Cáº­p nháº­t brainstreak...${NC}"
     cd "$APP_DIR"
     npm install --silent
     npm run build
     cd "$APP_DIR/server"
     npm install --production --silent
-    pm2 restart eduquiz-server
-    echo -e "${GREEN}✓ Cập nhật hoàn tất!${NC}"
+    pm2 restart brainstreak-server
+    echo -e "${GREEN}âœ“ Cáº­p nháº­t hoĂ n táº¥t!${NC}"
     ;;
   db-backup)
     BACKUP_FILE="$APP_DIR/backup_$(date +%Y%m%d_%H%M%S).sql"
     source "$APP_DIR/server/.env"
     pg_dump "$DATABASE_URL" > "$BACKUP_FILE"
-    echo -e "${GREEN}✓ Backup: $BACKUP_FILE${NC}"
+    echo -e "${GREEN}âœ“ Backup: $BACKUP_FILE${NC}"
     ;;
   *)
-    echo "Cách dùng: bash manage.sh [start|stop|restart|status|logs|update|db-backup]"
+    echo "CĂ¡ch dĂ¹ng: bash manage.sh [start|stop|restart|status|logs|update|db-backup]"
     ;;
 esac
 MANAGE
 
 chmod +x "$APP_DIR/manage.sh"
-log "Script manage.sh đã được tạo"
+log "Script manage.sh Ä‘Ă£ Ä‘Æ°á»£c táº¡o"
 
-# ── Kiểm tra health ────────────────────────────────────────
-section "Kiểm tra hệ thống"
+# â”€â”€ Kiá»ƒm tra health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+section "Kiá»ƒm tra há»‡ thá»‘ng"
 sleep 2
 if curl -sf "http://localhost:${SERVER_PORT}/api/health" | grep -q "connected"; then
   log "Backend API: OK"
 else
-  warn "Backend chưa phản hồi — kiểm tra: pm2 logs eduquiz-server"
+  warn "Backend chÆ°a pháº£n há»“i â€” kiá»ƒm tra: pm2 logs brainstreak-server"
 fi
 
 if curl -sf "http://localhost/" | grep -q "html"; then
   log "Frontend Nginx: OK"
 else
-  warn "Nginx chưa phản hồi — kiểm tra: nginx -t"
+  warn "Nginx chÆ°a pháº£n há»“i â€” kiá»ƒm tra: nginx -t"
 fi
 
-# ── Tóm tắt ───────────────────────────────────────────────
+# â”€â”€ TĂ³m táº¯t â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo -e "${BOLD}${GREEN}╔══════════════════════════════════════════════╗"
-echo -e "║         CÀI ĐẶT HOÀN TẤT! 🎉              ║"
-echo -e "╚══════════════════════════════════════════════╝${NC}"
+echo -e "${BOLD}${GREEN}â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—"
+echo -e "â•‘         CĂ€I Äáº¶T HOĂ€N Táº¤T! đŸ‰              â•‘"
+echo -e "â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•${NC}"
 echo ""
-echo -e "  🌐 Truy cập ứng dụng : ${CYAN}http://${DOMAIN}${NC}"
-echo -e "  🔌 Backend API        : ${CYAN}http://${DOMAIN}/api/health${NC}"
+echo -e "  đŸŒ Truy cáº­p á»©ng dá»¥ng : ${CYAN}http://${DOMAIN}${NC}"
+echo -e "  đŸ”Œ Backend API        : ${CYAN}http://${DOMAIN}/api/health${NC}"
 echo ""
-echo -e "  📋 Quản lý ứng dụng:"
-echo -e "     ${YELLOW}bash manage.sh start${NC}    – Khởi động"
-echo -e "     ${YELLOW}bash manage.sh stop${NC}     – Dừng"
-echo -e "     ${YELLOW}bash manage.sh restart${NC}  – Khởi động lại"
-echo -e "     ${YELLOW}bash manage.sh logs${NC}     – Xem log"
-echo -e "     ${YELLOW}bash manage.sh update${NC}   – Cập nhật code mới"
-echo -e "     ${YELLOW}bash manage.sh db-backup${NC}– Backup database"
+echo -e "  đŸ“‹ Quáº£n lĂ½ á»©ng dá»¥ng:"
+echo -e "     ${YELLOW}bash manage.sh start${NC}    â€“ Khá»Ÿi Ä‘á»™ng"
+echo -e "     ${YELLOW}bash manage.sh stop${NC}     â€“ Dá»«ng"
+echo -e "     ${YELLOW}bash manage.sh restart${NC}  â€“ Khá»Ÿi Ä‘á»™ng láº¡i"
+echo -e "     ${YELLOW}bash manage.sh logs${NC}     â€“ Xem log"
+echo -e "     ${YELLOW}bash manage.sh update${NC}   â€“ Cáº­p nháº­t code má»›i"
+echo -e "     ${YELLOW}bash manage.sh db-backup${NC}â€“ Backup database"
 echo ""
-echo -e "  📁 Thông tin đã lưu vào: ${YELLOW}$APP_DIR/server/.env${NC}"
+echo -e "  đŸ“ ThĂ´ng tin Ä‘Ă£ lÆ°u vĂ o: ${YELLOW}$APP_DIR/server/.env${NC}"
 echo ""
