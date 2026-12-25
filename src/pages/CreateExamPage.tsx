@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronRight, Settings, Eye, BookOpen, Shuffle, Upload, Loader2 } from "lucide-react";
+import { Check, ChevronRight, Settings, Eye, BookOpen, Shuffle, Upload, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -267,8 +267,27 @@ export default function CreateExamPage() {
             {addTab === "csv" && (
               <Card>
                 <CardContent className="p-5 space-y-4">
-                  <h3 className="font-semibold">Import từ file CSV</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-semibold">Import từ file CSV</h3>
+                    <div className="flex gap-2">
+                      <a
+                        href="/templates/mau-cau-hoi.csv"
+                        download="mau-cau-hoi.csv"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent/50"
+                      >
+                        <Download className="h-3.5 w-3.5 text-primary" />Tải CSV mẫu
+                      </a>
+                      <a
+                        href="/templates/mau-cau-hoi-theo-chu-de.json"
+                        download="mau-cau-hoi-theo-chu-de.json"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary/40 hover:bg-accent/50"
+                      >
+                        <Download className="h-3.5 w-3.5 text-primary" />Tải JSON mẫu
+                      </a>
+                    </div>
+                  </div>
                   <p className="text-sm text-muted-foreground">Format: text, opt_A, opt_B, opt_C, opt_D, correct_index(0-3), subject, explanation</p>
+                  <p className="text-xs text-muted-foreground">Gợi ý: Nếu câu hỏi có dấu phẩy hoặc nhiều dòng, nên dùng <strong>Import JSON</strong> trong Ngân hàng câu hỏi để ổn định nhất.</p>
                   <label className="flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl p-8 cursor-pointer hover:border-primary transition-colors">
                     <Upload className="h-8 w-8 text-muted-foreground mb-2" />
                     <span className="text-sm text-muted-foreground">Chọn file CSV</span>

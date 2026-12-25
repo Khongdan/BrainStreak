@@ -32,27 +32,26 @@ interface ParsedPreview {
   fileName: string;
 }
 
-const SAMPLE_JSON = {
-  subject: "Toán",
-  topic: "Hàm số",
-  difficulty: "Trung bình",
-  year: new Date().getFullYear(),
-  questions: [
-    {
-      text: "Đạo hàm của hàm số y = x^2 + 3x là gì?",
-      options: ["2x + 3", "x + 3", "2x", "x^2 + 3"],
-      correctAnswer: 0,
-      explanation: "Áp dụng công thức (x^n)' = n·x^(n-1) và (ax)' = a.",
-    },
-    {
-      text: "Giá trị lớn nhất của hàm số y = sin(x) trên R là?",
-      options: ["0", "1", "-1", "2"],
-      correctAnswer: 1,
-      difficulty: "Dễ",
-      explanation: "Với mọi x ∈ R, ta luôn có -1 ≤ sin(x) ≤ 1.",
-    },
-  ],
-};
+const SAMPLE_TEMPLATES = [
+  {
+    label: "JSON theo chủ đề",
+    desc: "Khuyên dùng — đặt môn/chủ đề chung 1 lần",
+    href: "/templates/mau-cau-hoi-theo-chu-de.json",
+    file: "mau-cau-hoi-theo-chu-de.json",
+  },
+  {
+    label: "JSON nhiều môn",
+    desc: "Dạng mảng — mỗi câu tự khai báo môn/bài riêng",
+    href: "/templates/mau-cau-hoi-mang-don.json",
+    file: "mau-cau-hoi-mang-don.json",
+  },
+  {
+    label: "CSV (Excel)",
+    desc: "Mở & chỉnh sửa nhanh bằng Excel/Google Sheets",
+    href: "/templates/mau-cau-hoi.csv",
+    file: "mau-cau-hoi.csv",
+  },
+];
 
 function validatePreviewItem(item: Partial<Omit<StoredQuestion, "id" | "createdAt">>, idx: number): string | null {
   if (!item || typeof item !== "object") return `Câu ${idx}: dữ liệu không phải object`;
@@ -190,16 +189,6 @@ export default function QuestionBankPage() {
   const handlePracticeSelected = () => {
     if (selected.length === 0) return;
     navigate(`/lam-bai/custom?ids=${selected.join(",")}`);
-  };
-
-  const handleDownloadSample = () => {
-    const blob = new Blob([JSON.stringify(SAMPLE_JSON, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "mau-cau-hoi-brainstreak.json";
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   const handleExportJSON = async () => {
@@ -505,9 +494,29 @@ export default function QuestionBankPage() {
                 <Upload className="mr-2 h-4 w-4" />Chọn file .json
                 <input type="file" accept=".json,application/json" className="hidden" onChange={handleFileChange} />
               </label>
-              <Button variant="outline" size="sm" className="rounded-xl" onClick={handleDownloadSample}>
-                <Download className="mr-2 h-4 w-4" />Tải file mẫu
-              </Button>
+              <span className="text-xs text-muted-foreground">
+                <code className="rounded bg-muted px-1 py-0.5">correctAnswer</code>: 0=A, 1=B, 2=C, 3=D
+              </span>
+            </div>
+
+            <div className="rounded-xl border border-border/80 bg-muted/40 p-3 space-y-2">
+              <p className="text-xs font-semibold text-foreground">Tải file mẫu import chuẩn:</p>
+              <div className="grid grid-cols-1 gap-1.5">
+                {SAMPLE_TEMPLATES.map((t) => (
+                  <a
+                    key={t.file}
+                    href={t.href}
+                    download={t.file}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs transition-colors hover:border-primary/40 hover:bg-accent/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-foreground">{t.label}</p>
+                      <p className="text-muted-foreground truncate">{t.desc}</p>
+                    </div>
+                    <Download className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
 
             {preview && (

@@ -1,0 +1,4 @@
+﻿text,opt_A,opt_B,opt_C,opt_D,correct_index,subject,explanation
+"Đạo hàm của hàm số y = x^2 + 3x là gì?","2x + 3","x + 3","2x","x^2 + 3",0,"Toán","Áp dụng công thức (x^n)' = n·x^(n-1)"
+"Trong hệ SI đơn vị của lực là gì?","Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)",0,"Vật lý","Lực có đơn vị đo là Newton"
+"She ___ to school every day.","go","goes","going","gone",1,"Tiếng Anh","Chủ ngữ ngôi 3 số ít dùng goes"

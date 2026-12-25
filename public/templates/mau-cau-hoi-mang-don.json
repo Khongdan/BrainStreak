@@ -1,0 +1,47 @@
+[
+  {
+    "text": "Trong hệ SI, đơn vị của lực là gì?",
+    "options": [
+      "Newton (N)",
+      "Joule (J)",
+      "Watt (W)",
+      "Pascal (Pa)"
+    ],
+    "correctAnswer": 0,
+    "subject": "Vật lý",
+    "topic": "Động lực học",
+    "difficulty": "Dễ",
+    "year": 2026,
+    "explanation": "Lực được đo bằng đơn vị Newton (ký hiệu: N)."
+  },
+  {
+    "text": "Choose the correct sentence:",
+    "options": [
+      "She go to school every day.",
+      "She goes to school every day.",
+      "She going to school every day.",
+      "She gone to school every day."
+    ],
+    "correctAnswer": 1,
+    "subject": "Tiếng Anh",
+    "topic": "Present Simple",
+    "difficulty": "Dễ",
+    "year": 2026,
+    "explanation": "Với chủ ngữ ngôi thứ ba số ít 'She', động từ ở thì hiện tại đơn thêm -es."
+  },
+  {
+    "text": "Trong lập trình JavaScript, từ khóa nào dùng để khai báo biến không thể gán lại giá trị?",
+    "options": [
+      "var",
+      "let",
+      "const",
+      "static"
+    ],
+    "correctAnswer": 2,
+    "subject": "Lập trình",
+    "topic": "JavaScript cơ bản",
+    "difficulty": "Trung bình",
+    "year": 2026,
+    "explanation": "const dùng để khai báo hằng số/tham chiếu không thể gán lại sau khi khởi tạo."
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "subject": "Toán",
+  "topic": "Hàm số & Đạo hàm",
+  "difficulty": "Trung bình",
+  "year": 2026,
+  "questions": [
+    {
+      "text": "Đạo hàm của hàm số y = x^2 + 3x - 5 là gì?",
+      "options": [
+        "2x + 3",
+        "x + 3",
+        "2x - 5",
+        "x^2 + 3"
+      ],
+      "correctAnswer": 0,
+      "difficulty": "Dễ",
+      "explanation": "Áp dụng công thức (x^n)' = n·x^(n-1), (3x)' = 3 và hằng số đạo hàm bằng 0."
+    },
+    {
+      "text": "Giá trị lớn nhất của hàm số y = sin(x) trên tập R là?",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "2"
+      ],
+      "correctAnswer": 1,
+      "difficulty": "Dễ",
+      "explanation": "Với mọi x thuộc R ta luôn có -1 ≤ sin(x) ≤ 1 nên GTLN là 1."
+    },
+    {
+      "text": "Tập xác định của hàm số y = ln(x - 2) là?",
+      "options": [
+        "x ≥ 2",
+        "x > 0",
+        "x > 2",
+        "x ≠ 2"
+      ],
+      "correctAnswer": 2,
+      "difficulty": "Trung bình",
+      "explanation": "Biểu thức trong logarit phải dương: x - 2 > 0 ⇔ x > 2."
+    },
+    {
+      "text": "Hàm số y = x^3 - 3x đạt cực tiểu tại điểm nào?",
+      "options": [
+        "x = -1",
+        "x = 0",
+        "x = 2",
+        "x = 1"
+      ],
+      "correctAnswer": 3,
+      "difficulty": "Trung bình",
+      "explanation": "y' = 3x^2 - 3 = 0 ⇔ x = ±1; y'' = 6x, tại x = 1 thì y'' = 6 > 0 nên là điểm cực tiểu."
+    },
+    {
+      "text": "Đồ thị hàm số y = (2x + 1) / (x - 1) có đường tiệm cận ngang là?",
+      "options": [
+        "y = 2",
+        "y = 1",
+        "x = 1",
+        "y = -1"
+      ],
+      "correctAnswer": 0,
+      "difficulty": "Khó",
+      "explanation": "Khi x → ±∞ thì y → 2/1 = 2 nên tiệm cận ngang là y = 2."
+    }
+  ]
+}
