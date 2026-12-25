@@ -10,13 +10,13 @@ const ThemeContext = createContext<{ theme: Theme; toggle: () => void; setTheme:
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem("eduquiz-theme") as Theme;
+    const saved = localStorage.getItem("brainstreak-theme") as Theme;
     return saved || "light";
   });
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("eduquiz-theme", theme);
+    localStorage.setItem("brainstreak-theme", theme);
   }, [theme]);
 
   const toggle = () => setThemeState((t) => (t === "light" ? "dark" : "light"));

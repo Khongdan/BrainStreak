@@ -1,8 +1,8 @@
 // ============================================================
-// EduQuiz Pro – API Client (thay thế localStorage store)
+// BrainStreak – API Client (thay thế localStorage store)
 // ============================================================
 
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+const BASE = import.meta.env.VITE_API_URL ?? "";
 
 // ---------- Token helpers ----------
 
@@ -48,6 +48,7 @@ export interface AuthUser {
   name: string;
   email: string;
   avatarColor: string;
+  role?: "user" | "admin";
 }
 
 export interface ExamAttempt {
@@ -141,8 +142,79 @@ export async function apiSaveQuestion(q: Omit<StoredQuestion, "id" | "createdAt"
   return request("POST", "/api/questions", q);
 }
 
+export async function apiUpdateQuestion(id: number, q: Omit<StoredQuestion, "id" | "createdAt">): Promise<StoredQuestion> {
+  return request("PUT", `/api/questions/${id}`, q);
+}
+
+export interface BulkImportPayload {
+  subject?: string;
+  topic?: string;
+  difficulty?: string;
+  year?: number;
+  questions: Array<Partial<Omit<StoredQuestion, "id" | "createdAt">>>;
+}
+
+export interface BulkImportResult {
+  added: number;
+  failed: number;
+  errors: { index: number; error: string }[];
+  questions: StoredQuestion[];
+}
+
+export async function apiBulkSaveQuestions(payload: BulkImportPayload): Promise<BulkImportResult> {
+  return request("POST", "/api/questions/bulk", payload);
+}
+
+export async function apiExportQuestions(subject?: string, topic?: string) {
+  const params = new URLSearchParams();
+  if (subject && subject !== "all") params.set("subject", subject);
+  if (topic && topic !== "all") params.set("topic", topic);
+  const qs = params.toString();
+  return request<{
+    exportedAt: string;
+    count: number;
+    subject?: string;
+    topic?: string;
+    questions: Omit<StoredQuestion, "id" | "isCustom" | "createdAt">[];
+  }>("GET", `/api/questions/export${qs ? `?${qs}` : ""}`);
+}
+
 export async function apiDeleteQuestion(id: number): Promise<void> {
   return request("DELETE", `/api/questions/${id}`);
+}
+
+// ---------- Admin ----------
+
+export interface AdminUserRow {
+  id: number;
+  name: string;
+  email: string;
+  avatarColor: string;
+  role: "user" | "admin";
+  createdAt: string;
+  level: number;
+  streak: number;
+  totalExp: number;
+  attemptCount: number;
+  questionCount: number;
+}
+
+export interface AdminOverview {
+  stats: {
+    users: number;
+    questions: number;
+    exams: number;
+    attempts: number;
+  };
+  users: AdminUserRow[];
+}
+
+export async function apiGetAdminOverview(): Promise<AdminOverview> {
+  return request("GET", "/api/admin/overview");
+}
+
+export async function apiDeleteAdminUser(id: number): Promise<void> {
+  return request("DELETE", `/api/admin/users/${id}`);
 }
 
 // ---------- Exams ----------

@@ -14,6 +14,7 @@ import ExamTakingPage from "./pages/ExamTakingPage";
 import ExamResultPage from "./pages/ExamResultPage";
 import StatisticsPage from "./pages/StatisticsPage";
 import CreateExamPage from "./pages/CreateExamPage";
+import AdminPage from "./pages/AdminPage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
 
@@ -76,6 +77,7 @@ const App = () => (
                 <Route path="/ket-qua/:id"        element={<Protected><ExamResultPage /></Protected>} />
                 <Route path="/thong-ke"           element={<Protected><StatisticsPage /></Protected>} />
                 <Route path="/tao-de"             element={<Protected><CreateExamPage /></Protected>} />
+                <Route path="/admin"              element={<Protected><AdminPage /></Protected>} />
 
                 <Route path="*" element={<NotFound />} />
               </Routes>

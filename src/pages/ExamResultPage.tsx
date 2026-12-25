@@ -59,36 +59,37 @@ export default function ExamResultPage() {
   const durationSec = attempt.durationSeconds % 60;
 
   return (
-    <div className="container mx-auto px-4 py-6 space-y-6 animate-fade-in max-w-4xl">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6 animate-fade-in">
       {/* Score card */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="flex flex-col items-center gap-2">
-              <div className={`text-6xl font-bold ${gradeColor}`}>{score}</div>
-              <div className="text-muted-foreground text-sm">/10 điểm</div>
+      <Card className="surface-card overflow-hidden">
+        <div className={`h-1.5 w-full ${score >= 8 ? "bg-emerald-500" : score >= 5 ? "bg-amber-500" : "bg-rose-500"}`} aria-hidden="true" />
+        <CardContent className="p-6 sm:p-8">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex flex-col items-center justify-center h-32 w-32 rounded-3xl bg-muted/70 border border-border shrink-0">
+              <div className={`text-5xl font-extrabold tracking-tight ${gradeColor}`}>{score}</div>
+              <div className="text-muted-foreground text-xs font-medium mt-1">/10 điểm</div>
             </div>
             <div className="flex-1 space-y-4 w-full">
-              <h2 className="text-xl font-bold text-foreground">{attempt.examTitle}</h2>
+              <h2 className="text-2xl font-extrabold tracking-tight text-foreground">{attempt.examTitle}</h2>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl bg-green-50 dark:bg-green-950/40 p-3">
-                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">{attempt.correct}</p>
-                  <p className="text-xs text-muted-foreground">Đúng</p>
+                <div className="rounded-2xl bg-emerald-500/10 p-3">
+                  <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{attempt.correct}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Đúng</p>
                 </div>
-                <div className="rounded-xl bg-red-50 dark:bg-red-950/40 p-3">
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{attempt.wrong}</p>
-                  <p className="text-xs text-muted-foreground">Sai</p>
+                <div className="rounded-2xl bg-rose-500/10 p-3">
+                  <p className="text-2xl font-extrabold text-rose-600 dark:text-rose-400">{attempt.wrong}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Sai</p>
                 </div>
-                <div className="rounded-xl bg-muted p-3">
-                  <p className="text-2xl font-bold text-foreground">{attempt.skipped}</p>
-                  <p className="text-xs text-muted-foreground">Bỏ qua</p>
+                <div className="rounded-2xl bg-muted p-3">
+                  <p className="text-2xl font-extrabold text-foreground">{attempt.skipped}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Bỏ qua</p>
                 </div>
               </div>
-              <Progress value={(attempt.correct / totalQ) * 100} className="h-2" />
-              <div className="flex gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{durationMin}:{String(durationSec).padStart(2,"0")}</span>
-                <Badge variant="secondary" className={subjectColors[attempt.subject] ?? ""}>{attempt.subject}</Badge>
-                <Badge variant="outline">{attempt.mode === "simulation" ? "Thi mô phỏng" : "Luyện tập"}</Badge>
+              <Progress value={(attempt.correct / totalQ) * 100} className="h-2.5 rounded-full" />
+              <div className="flex flex-wrap gap-3 text-sm text-muted-foreground items-center">
+                <span className="flex items-center gap-1 font-medium"><Clock className="h-4 w-4" aria-hidden="true" />{durationMin}:{String(durationSec).padStart(2,"0")}</span>
+                <Badge variant="secondary" className={`rounded-lg ${subjectColors[attempt.subject] ?? ""}`}>{attempt.subject}</Badge>
+                <Badge variant="outline" className="rounded-lg">{attempt.mode === "simulation" ? "Thi mô phỏng" : "Luyện tập"}</Badge>
               </div>
             </div>
           </div>
@@ -96,14 +97,14 @@ export default function ExamResultPage() {
       </Card>
 
       {/* Actions */}
-      <div className="flex gap-3">
-        <Button asChild variant="outline"><Link to="/"><Home className="mr-2 h-4 w-4" />Trang chủ</Link></Button>
-        <Button asChild variant="outline"><Link to="/thi-thu"><RotateCcw className="mr-2 h-4 w-4" />Thi lại</Link></Button>
-        <Button asChild><Link to="/thong-ke"><BarChart3 className="mr-2 h-4 w-4" />Xem thống kê</Link></Button>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild variant="outline" className="rounded-xl bg-card"><Link to="/"><Home className="mr-2 h-4 w-4" />Trang chủ</Link></Button>
+        <Button asChild variant="outline" className="rounded-xl bg-card"><Link to="/thi-thu"><RotateCcw className="mr-2 h-4 w-4" />Thi lại</Link></Button>
+        <Button asChild className="rounded-xl gradient-primary text-white border-0 font-semibold"><Link to="/thong-ke"><BarChart3 className="mr-2 h-4 w-4" />Xem thống kê</Link></Button>
       </div>
 
       {/* Detail table */}
-      <Card>
+      <Card className="surface-card">
         <CardContent className="p-6">
           <h3 className="text-lg font-semibold text-foreground mb-4">Chi tiết từng câu</h3>
           <div className="overflow-x-auto">
