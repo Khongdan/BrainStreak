@@ -183,6 +183,11 @@ export async function apiDeleteQuestion(id: number): Promise<void> {
   return request("DELETE", `/api/questions/${id}`);
 }
 
+export async function apiDeleteQuestionTopic(subject: string, topic: string): Promise<{ ok: boolean; deleted: number }> {
+  const params = new URLSearchParams({ subject, topic });
+  return request("DELETE", `/api/questions/topic?${params.toString()}`);
+}
+
 // ---------- Admin ----------
 
 export interface AdminUserRow {

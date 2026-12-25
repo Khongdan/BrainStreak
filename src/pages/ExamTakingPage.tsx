@@ -44,18 +44,33 @@ export default function ExamTakingPage() {
       const allQuestions = [...baseQuestions, ...customQuestions] as StoredQuestion[];
 
       if (id === "custom") {
+        const subjectParam = searchParams.get("subject");
+        const topicParam = searchParams.get("topic");
         const idsParam = searchParams.get("ids") || "";
-        const selectedIds = idsParam
-          .split(",")
-          .map((s) => Number(s.trim()))
-          .filter((n) => Number.isFinite(n) && n > 0);
-        const qs = selectedIds.length > 0
-          ? allQuestions.filter((q) => selectedIds.includes(q.id))
-          : allQuestions;
+        let qs: StoredQuestion[];
+        if (topicParam) {
+          qs = allQuestions.filter(
+            (q) => q.topic === topicParam && (!subjectParam || q.subject === subjectParam)
+          );
+          if (searchParams.get("due") === "1") {
+            const { apiGetQuestionStats, apiGetDueForReview } = await import("@/lib/api");
+            const stats = await apiGetQuestionStats();
+            const dueSet = new Set(apiGetDueForReview(qs.map((q) => q.id), stats));
+            qs = qs.filter((q) => dueSet.has(q.id));
+          }
+        } else {
+          const selectedIds = idsParam
+            .split(",")
+            .map((s) => Number(s.trim()))
+            .filter((n) => Number.isFinite(n) && n > 0);
+          qs = selectedIds.length > 0
+            ? allQuestions.filter((q) => selectedIds.includes(q.id))
+            : allQuestions;
+        }
         setCustomExam(null);
         setExamQuestions(qs);
         setAnswers(qs.map(() => ({ selected: null, checked: false, flagged: false })));
-        setTimeLeft(Math.max(10, qs.length * 2) * 60);
+        setTimeLeft(Math.max(10, qs.length) * 60);
         setLoading(false);
         return;
       }
@@ -75,8 +90,14 @@ export default function ExamTakingPage() {
     load();
   }, [id, searchParams]);
 
+  const topicParam = searchParams.get("topic");
+  const subjectParam = searchParams.get("subject");
   const examMode = customExam?.mode ?? "practice";
-  const examTitle = id === "custom" ? "Luyện tập câu hỏi đã chọn" : (customExam?.title ?? "Bài thi");
+  const examTitle = id === "custom"
+    ? topicParam
+      ? `${subjectParam ? `${subjectParam} · ` : ""}${topicParam}${searchParams.get("due") === "1" ? " (Câu cần ôn)" : ""}`
+      : "Luyện tập câu hỏi đã chọn"
+    : (customExam?.title ?? "Bài thi");
 
   const handleSubmit = useCallback(async (auto = false) => {
     if (submitted || examQuestions.length === 0) return;

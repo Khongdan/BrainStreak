@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import {
   Search, Trash2, Plus, Filter, RotateCcw, ChevronDown, ChevronUp,
   Brain, Loader2, Upload, Download, Pencil, FileJson, AlertCircle, CheckCircle2,
+  FolderOpen, List, Play, FilePlus2, Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,8 +16,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { subjects, subjectColors, difficultyColors } from "@/data/mockData";
 import {
-  apiGetQuestions, apiDeleteQuestion, apiUpdateQuestion,
+  apiGetQuestions, apiDeleteQuestion, apiDeleteQuestionTopic, apiUpdateQuestion,
   apiBulkSaveQuestions, apiExportQuestions, apiGetQuestionStats, apiGetDueForReview,
+  apiSaveExam,
 } from "@/lib/api";
 import type { StoredQuestion, QuestionStat } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +32,16 @@ interface ParsedPreview {
   validCount: number;
   errors: string[];
   fileName: string;
+}
+
+interface TopicDeck {
+  key: string;
+  subject: string;
+  topic: string;
+  questions: StoredQuestion[];
+  dueCount: number;
+  avgAccuracy: number | null;
+  primaryDifficulty: string;
 }
 
 const SAMPLE_TEMPLATES = [
@@ -73,6 +85,7 @@ export default function QuestionBankPage() {
   const [loading, setLoading] = useState(true);
   const [customQuestions, setCustomQuestions] = useState<StoredQuestion[]>([]);
   const [qStats, setQStats] = useState<Record<number, QuestionStat>>({});
+  const [viewMode, setViewMode] = useState<"topics" | "list">("topics");
   const [selected, setSelected] = useState<number[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterSubject, setFilterSubject] = useState("all");
@@ -87,6 +100,7 @@ export default function QuestionBankPage() {
   const [importSubject, setImportSubject] = useState("");
   const [importTopic, setImportTopic] = useState("");
   const [importDiff, setImportDiff] = useState("Trung bình");
+  const [autoCreateExam, setAutoCreateExam] = useState(true);
   const [preview, setPreview] = useState<ParsedPreview | null>(null);
   const [importing, setImporting] = useState(false);
 
@@ -122,13 +136,18 @@ export default function QuestionBankPage() {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
   }, [allQuestions]);
 
-  const dueIds = apiGetDueForReview(allQuestions.map((q) => q.id), qStats);
+  const dueIds = useMemo(
+    () => apiGetDueForReview(allQuestions.map((q) => q.id), qStats),
+    [allQuestions, qStats]
+  );
+  const dueSet = useMemo(() => new Set(dueIds), [dueIds]);
 
   const filtered = allQuestions.filter((q) => {
     const searchOk =
       !searchTerm ||
       q.text.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      q.topic.toLowerCase().includes(searchTerm.toLowerCase());
+      q.topic.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      q.subject.toLowerCase().includes(searchTerm.toLowerCase());
     const subOk = filterSubject === "all" || q.subject === filterSubject;
     const topicOk = filterTopic === "all" || q.topic === filterTopic;
     const diffOk = filterDiff === "all" || q.difficulty === filterDiff;
@@ -137,9 +156,47 @@ export default function QuestionBankPage() {
     if (filterTab === "unseen") tabOk = !stat || stat.attempts === 0;
     if (filterTab === "weak") tabOk = !!stat && stat.attempts > 0 && (stat.correct / stat.attempts) < 0.6;
     if (filterTab === "mastered") tabOk = !!stat && stat.attempts >= 2 && (stat.correct / stat.attempts) >= 0.8;
-    if (filterTab === "due") tabOk = dueIds.includes(q.id);
+    if (filterTab === "due") tabOk = dueSet.has(q.id);
     return searchOk && subOk && topicOk && diffOk && tabOk;
   });
+
+  // Group filtered questions into Topic Decks
+  const topicDecks: TopicDeck[] = useMemo(() => {
+    const map = new Map<string, StoredQuestion[]>();
+    filtered.forEach((q) => {
+      const key = `${q.subject}::${q.topic}`;
+      const list = map.get(key) ?? [];
+      list.push(q);
+      map.set(key, list);
+    });
+    return Array.from(map.entries())
+      .map(([key, qs]) => {
+        const [subject, topic] = key.split("::");
+        const dueCount = qs.filter((q) => dueSet.has(q.id)).length;
+        let totalAttempts = 0;
+        let totalCorrect = 0;
+        const diffCount = new Map<string, number>();
+        qs.forEach((q) => {
+          diffCount.set(q.difficulty, (diffCount.get(q.difficulty) ?? 0) + 1);
+          const s = qStats[q.id];
+          if (s) {
+            totalAttempts += s.attempts;
+            totalCorrect += s.correct;
+          }
+        });
+        const primaryDifficulty = Array.from(diffCount.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Trung bình";
+        return {
+          key,
+          subject,
+          topic,
+          questions: qs,
+          dueCount,
+          avgAccuracy: totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null,
+          primaryDifficulty,
+        };
+      })
+      .sort((a, b) => b.questions.length - a.questions.length || a.topic.localeCompare(b.topic, "vi"));
+  }, [filtered, dueSet, qStats]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -148,12 +205,56 @@ export default function QuestionBankPage() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
+  const handleSelectAllFiltered = () => {
+    const allFilteredIds = filtered.map((q) => q.id);
+    const allSelected = allFilteredIds.length > 0 && allFilteredIds.every((id) => selected.includes(id));
+    if (allSelected) {
+      const fSet = new Set(allFilteredIds);
+      setSelected((prev) => prev.filter((id) => !fSet.has(id)));
+    } else {
+      setSelected((prev) => Array.from(new Set([...prev, ...allFilteredIds])));
+    }
+  };
+
   const handleDelete = async (q: StoredQuestion) => {
     if (!window.confirm("Bạn chắc chắn muốn xóa câu hỏi này?")) return;
     await apiDeleteQuestion(q.id);
     setCustomQuestions((prev) => prev.filter((item) => item.id !== q.id));
     setSelected((prev) => prev.filter((id) => id !== q.id));
     toast({ title: "Đã xóa câu hỏi" });
+  };
+
+  const handleDeleteTopic = async (deck: TopicDeck) => {
+    if (!window.confirm(`Xóa toàn bộ ${deck.questions.length} câu hỏi thuộc chủ đề "${deck.topic}" (${deck.subject})?`)) return;
+    try {
+      await apiDeleteQuestionTopic(deck.subject, deck.topic);
+      const removedIds = new Set(deck.questions.map((q) => q.id));
+      setCustomQuestions((prev) => prev.filter((q) => !removedIds.has(q.id)));
+      setSelected((prev) => prev.filter((id) => !removedIds.has(id)));
+      toast({ title: "Đã xóa bộ câu hỏi", description: `${deck.topic} (${deck.questions.length} câu)` });
+    } catch (err: unknown) {
+      toast({ variant: "destructive", title: "Xóa thất bại", description: err instanceof Error ? err.message : "Lỗi server" });
+    }
+  };
+
+  const handleCreateExamFromDeck = async (deck: TopicDeck) => {
+    try {
+      const exam = await apiSaveExam({
+        title: `${deck.subject} - ${deck.topic}`,
+        subject: deck.subject,
+        difficulty: deck.primaryDifficulty,
+        questionCount: deck.questions.length,
+        duration: Math.max(10, Math.min(180, deck.questions.length)),
+        mode: "practice",
+        questionIds: deck.questions.map((q) => q.id),
+        isCustom: true,
+        year: new Date().getFullYear(),
+      });
+      toast({ title: "Đã tạo đề thi", description: `${exam.title} (${exam.questionCount} câu)` });
+      navigate(`/lam-bai/${exam.id}`);
+    } catch (err: unknown) {
+      toast({ variant: "destructive", title: "Tạo đề thất bại", description: err instanceof Error ? err.message : "Lỗi server" });
+    }
   };
 
   const handleSaveEdit = async () => {
@@ -191,9 +292,9 @@ export default function QuestionBankPage() {
     navigate(`/lam-bai/custom?ids=${selected.join(",")}`);
   };
 
-  const handleExportJSON = async () => {
+  const handleExportJSON = async (subject = filterSubject, topic = filterTopic) => {
     try {
-      const payload = await apiExportQuestions(filterSubject, filterTopic);
+      const payload = await apiExportQuestions(subject, topic);
       if (payload.count === 0) {
         toast({ variant: "destructive", title: "Chưa có câu hỏi để xuất" });
         return;
@@ -202,7 +303,7 @@ export default function QuestionBankPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const slug = [filterSubject !== "all" ? filterSubject : "tat-ca", filterTopic !== "all" ? filterTopic : ""]
+      const slug = [subject !== "all" ? subject : "tat-ca", topic !== "all" ? topic : ""]
         .filter(Boolean)
         .join("-")
         .toLowerCase()
@@ -260,21 +361,45 @@ export default function QuestionBankPage() {
     if (!preview || preview.validCount === 0) return;
     setImporting(true);
     try {
+      const fallbackSubject = importSubject.trim() || preview.fileDefaults.subject || "Khác";
+      const fallbackTopic = importTopic.trim() || preview.fileDefaults.topic || preview.fileName.replace(/\.json$/i, "") || "Chung";
+      const fallbackDiff = importDiff || preview.fileDefaults.difficulty || "Trung bình";
+
       const result = await apiBulkSaveQuestions({
-        subject: importSubject.trim() || preview.fileDefaults.subject || "Khác",
-        topic: importTopic.trim() || preview.fileDefaults.topic || "Chung",
-        difficulty: importDiff || preview.fileDefaults.difficulty || "Trung bình",
+        subject: fallbackSubject,
+        topic: fallbackTopic,
+        difficulty: fallbackDiff,
         year: preview.fileDefaults.year,
         questions: preview.rawList,
       });
       setCustomQuestions((prev) => [...result.questions, ...prev]);
+
+      if (autoCreateExam && result.questions.length > 0) {
+        await apiSaveExam({
+          title: `${fallbackSubject} - ${fallbackTopic}`,
+          subject: fallbackSubject,
+          difficulty: fallbackDiff,
+          questionCount: result.questions.length,
+          duration: Math.max(10, Math.min(180, result.questions.length)),
+          mode: "practice",
+          questionIds: result.questions.map((q) => q.id),
+          isCustom: true,
+          year: preview.fileDefaults.year || new Date().getFullYear(),
+        });
+      }
+
       setImportOpen(false);
       setPreview(null);
       setImportSubject("");
       setImportTopic("");
+      setViewMode("topics");
       toast({
-        title: `Đã import ${result.added} câu hỏi`,
-        description: result.failed > 0 ? `Bỏ qua ${result.failed} câu lỗi` : "Đã lưu vào ngân hàng câu hỏi",
+        title: `Đã import ${result.added} câu vào chủ đề "${fallbackTopic}"`,
+        description: autoCreateExam
+          ? "Đã tạo sẵn 1 đề thi trong mục Thi thử."
+          : result.failed > 0
+          ? `Bỏ qua ${result.failed} câu lỗi`
+          : "Đã gom thành bộ câu hỏi theo chủ đề.",
       });
     } catch (err: unknown) {
       toast({ variant: "destructive", title: "Import thất bại", description: err instanceof Error ? err.message : "Lỗi server" });
@@ -296,7 +421,9 @@ export default function QuestionBankPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">Ngân hàng câu hỏi</h1>
-          <p className="text-sm text-muted-foreground mt-1">Kho câu hỏi riêng cho tài khoản của bạn — hỗ trợ Import/Export JSON theo từng chủ đề, bài học.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Tự động gom theo từng <strong>chủ đề / bộ đề</strong> để bạn bấm làm cả bộ ngay, không cần tích từng câu.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {selected.length > 0 && (
@@ -307,7 +434,7 @@ export default function QuestionBankPage() {
           <Button variant="outline" className="rounded-xl bg-card" onClick={() => setImportOpen(true)}>
             <Upload className="mr-2 h-4 w-4" />Import JSON
           </Button>
-          <Button variant="outline" className="rounded-xl bg-card" onClick={handleExportJSON}>
+          <Button variant="outline" className="rounded-xl bg-card" onClick={() => handleExportJSON()}>
             <Download className="mr-2 h-4 w-4" />Export JSON
           </Button>
           <Button variant="outline" className="rounded-xl bg-card" onClick={() => navigate("/tao-de")}>
@@ -316,12 +443,12 @@ export default function QuestionBankPage() {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filters + View Mode */}
       <div className="surface-card p-4 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
-            placeholder="Tìm câu hỏi, chủ đề..."
+            placeholder="Tìm chủ đề, môn học hoặc nội dung câu hỏi..."
             className="pl-10 rounded-xl h-10"
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
@@ -350,76 +477,193 @@ export default function QuestionBankPage() {
             <SelectItem value="Khó">Khó</SelectItem>
           </SelectContent>
         </Select>
+        <div className="flex items-center rounded-xl border border-border bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("topics")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              viewMode === "topics" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />Theo chủ đề
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              viewMode === "list" ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <List className="h-3.5 w-3.5" />Từng câu
+          </button>
+        </div>
       </div>
 
-      <Tabs value={filterTab} onValueChange={(v) => { setFilterTab(v); setPage(1); }}>
-        <TabsList className="rounded-xl bg-muted p-1">
-          <TabsTrigger value="all" className="rounded-lg">Tất cả ({allQuestions.length})</TabsTrigger>
-          <TabsTrigger value="unseen" className="rounded-lg">Chưa học</TabsTrigger>
-          <TabsTrigger value="weak" className="rounded-lg">Hay sai</TabsTrigger>
-          <TabsTrigger value="mastered" className="rounded-lg">Thành thục</TabsTrigger>
-          <TabsTrigger value="due" className="rounded-lg">Cần ôn ({dueIds.length})</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs value={filterTab} onValueChange={(v) => { setFilterTab(v); setPage(1); }}>
+          <TabsList className="rounded-xl bg-muted p-1">
+            <TabsTrigger value="all" className="rounded-lg">Tất cả ({allQuestions.length})</TabsTrigger>
+            <TabsTrigger value="unseen" className="rounded-lg">Chưa học</TabsTrigger>
+            <TabsTrigger value="weak" className="rounded-lg">Hay sai</TabsTrigger>
+            <TabsTrigger value="mastered" className="rounded-lg">Thành thục</TabsTrigger>
+            <TabsTrigger value="due" className="rounded-lg">Cần ôn ({dueIds.length})</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-      {/* Question list */}
-      <div className="space-y-3">
-        {paginated.map((q) => {
-          const stat = qStats[q.id];
-          const acc = stat ? Math.round((stat.correct / stat.attempts) * 100) : null;
-          const isExpanded = expandedId === q.id;
-          return (
-            <Card key={q.id} className="surface-card transition-all duration-150 hover:border-primary/35">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Checkbox checked={selected.includes(q.id)} onCheckedChange={() => toggleSelect(q.id)} className="mt-1" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className={`text-sm font-medium text-foreground ${isExpanded ? "" : "line-clamp-2"}`}>{q.text}</p>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button onClick={() => setExpandedId(isExpanded ? null : q.id)} aria-label="Xem chi tiết" className="text-muted-foreground hover:text-foreground p-1 rounded-lg">
-                          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                        </button>
-                        <button onClick={() => setEditing({ ...q, options: [...q.options] })} aria-label="Sửa câu hỏi" className="text-muted-foreground hover:text-primary p-1 rounded-lg" title="Sửa">
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button onClick={() => handleDelete(q)} aria-label="Xóa câu hỏi" className="text-muted-foreground hover:text-destructive p-1 rounded-lg" title="Xóa">
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
+        {viewMode === "list" && filtered.length > 0 && (
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={handleSelectAllFiltered}>
+            {filtered.every((q) => selected.includes(q.id)) ? "Bỏ chọn tất cả" : `Chọn tất cả (${filtered.length})`}
+          </Button>
+        )}
+      </div>
+
+      {/* Topic Deck View (default) */}
+      {viewMode === "topics" && topicDecks.length > 0 && (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {topicDecks.map((deck) => (
+            <div key={deck.key} className="surface-card card-hover overflow-hidden flex flex-col">
+              <div className="h-1.5 w-full gradient-primary" aria-hidden="true" />
+              <div className="p-5 flex flex-col flex-1 gap-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <FolderOpen className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                      <h3 className="font-bold text-foreground leading-snug line-clamp-2">{deck.topic}</h3>
                     </div>
-
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      <Badge variant="secondary" className={`text-xs rounded-lg ${subjectColors[q.subject] ?? ""}`}>{q.subject}</Badge>
-                      <Badge variant="secondary" className={`text-xs rounded-lg ${difficultyColors[q.difficulty] ?? ""}`}>{q.difficulty}</Badge>
-                      <Badge variant="outline" className="text-xs rounded-lg">{q.topic}</Badge>
-                      {acc !== null && (
-                        <Badge variant="secondary" className={`text-xs rounded-lg ${acc >= 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : acc >= 60 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"}`}>
-                          Đúng {acc}%
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge variant="secondary" className={`text-xs rounded-lg ${subjectColors[deck.subject] ?? ""}`}>{deck.subject}</Badge>
+                      <Badge variant="outline" className="text-xs rounded-lg font-semibold">{deck.questions.length} câu</Badge>
+                      {deck.dueCount > 0 && (
+                        <Badge variant="secondary" className="text-xs rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                          {deck.dueCount} cần ôn
+                        </Badge>
+                      )}
+                      {deck.avgAccuracy !== null && (
+                        <Badge variant="secondary" className={`text-xs rounded-lg ${deck.avgAccuracy >= 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" : deck.avgAccuracy >= 60 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300" : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"}`}>
+                          Đúng {deck.avgAccuracy}%
                         </Badge>
                       )}
                     </div>
-
-                    {isExpanded && (
-                      <div className="mt-3 space-y-2">
-                        {q.options.map((opt, i) => (
-                          <div key={i} className={`flex items-center gap-2 rounded-xl p-2.5 text-sm ${i === q.correctAnswer ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-muted"}`}>
-                            <span className="font-bold">{String.fromCharCode(65 + i)}.</span> {opt}
-                            {i === q.correctAnswer && <span className="ml-auto text-xs font-semibold">Đúng</span>}
-                          </div>
-                        ))}
-                        {q.explanation && (
-                          <p className="text-xs text-muted-foreground mt-2 italic">{q.explanation}</p>
-                        )}
-                      </div>
-                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => handleExportJSON(deck.subject, deck.topic)}
+                      aria-label="Xuất JSON chủ đề này"
+                      title="Export JSON"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-accent"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteTopic(deck)}
+                      aria-label="Xóa cả chủ đề"
+                      title="Xóa cả bộ"
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+
+                <div className="mt-auto space-y-2">
+                  <Button
+                    className="w-full rounded-xl font-semibold gradient-primary text-white border-0"
+                    size="sm"
+                    onClick={() => navigate(`/lam-bai/custom?subject=${encodeURIComponent(deck.subject)}&topic=${encodeURIComponent(deck.topic)}`)}
+                  >
+                    <Play className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                    Làm cả bộ ({deck.questions.length} câu)
+                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-xl text-xs"
+                      onClick={() => handleCreateExamFromDeck(deck)}
+                    >
+                      <FilePlus2 className="mr-1.5 h-3.5 w-3.5" />Tạo đề thi
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-xl text-xs"
+                      onClick={() => {
+                        setFilterSubject(deck.subject);
+                        setFilterTopic(deck.topic);
+                        setViewMode("list");
+                        setPage(1);
+                      }}
+                    >
+                      <List className="mr-1.5 h-3.5 w-3.5" />Xem câu hỏi
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Individual Question List View */}
+      {viewMode === "list" && (
+        <div className="space-y-3">
+          {paginated.map((q) => {
+            const stat = qStats[q.id];
+            const acc = stat ? Math.round((stat.correct / stat.attempts) * 100) : null;
+            const isExpanded = expandedId === q.id;
+            return (
+              <Card key={q.id} className="surface-card transition-all duration-150 hover:border-primary/35">
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <Checkbox checked={selected.includes(q.id)} onCheckedChange={() => toggleSelect(q.id)} className="mt-1" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className={`text-sm font-medium text-foreground ${isExpanded ? "" : "line-clamp-2"}`}>{q.text}</p>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button onClick={() => setExpandedId(isExpanded ? null : q.id)} aria-label="Xem chi tiết" className="text-muted-foreground hover:text-foreground p-1 rounded-lg">
+                            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                          </button>
+                          <button onClick={() => setEditing({ ...q, options: [...q.options] })} aria-label="Sửa câu hỏi" className="text-muted-foreground hover:text-primary p-1 rounded-lg" title="Sửa">
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button onClick={() => handleDelete(q)} aria-label="Xóa câu hỏi" className="text-muted-foreground hover:text-destructive p-1 rounded-lg" title="Xóa">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        <Badge variant="secondary" className={`text-xs rounded-lg ${subjectColors[q.subject] ?? ""}`}>{q.subject}</Badge>
+                        <Badge variant="secondary" className={`text-xs rounded-lg ${difficultyColors[q.difficulty] ?? ""}`}>{q.difficulty}</Badge>
+                        <Badge variant="outline" className="text-xs rounded-lg">{q.topic}</Badge>
+                        {acc !== null && (
+                          <Badge variant="secondary" className={`text-xs rounded-lg ${acc >= 80 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : acc >= 60 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"}`}>
+                            Đúng {acc}%
+                          </Badge>
+                        )}
+                      </div>
+
+                      {isExpanded && (
+                        <div className="mt-3 space-y-2">
+                          {q.options.map((opt, i) => (
+                            <div key={i} className={`flex items-center gap-2 rounded-xl p-2.5 text-sm ${i === q.correctAnswer ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-muted"}`}>
+                              <span className="font-bold">{String.fromCharCode(65 + i)}.</span> {opt}
+                              {i === q.correctAnswer && <span className="ml-auto text-xs font-semibold">Đúng</span>}
+                            </div>
+                          ))}
+                          {q.explanation && (
+                            <p className="text-xs text-muted-foreground mt-2 italic">{q.explanation}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {filtered.length === 0 && (
         <div className="surface-card text-center py-14 text-muted-foreground space-y-3">
@@ -444,8 +688,8 @@ export default function QuestionBankPage() {
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
+      {/* Pagination (list view only) */}
+      {viewMode === "list" && totalPages > 1 && (
         <div className="flex justify-center gap-2">
           <Button variant="outline" size="sm" className="rounded-xl" disabled={page === 1} onClick={() => setPage(page - 1)}>Trước</Button>
           <span className="flex items-center text-sm text-muted-foreground px-3">{page} / {totalPages}</span>
@@ -473,8 +717,8 @@ export default function QuestionBankPage() {
                 </datalist>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Chủ đề / Bài</Label>
-                <Input placeholder="VD: Bài 1" value={importTopic} onChange={(e) => setImportTopic(e.target.value)} />
+                <Label className="text-xs">Chủ đề / Bộ đề</Label>
+                <Input placeholder="VD: Đề thi 120 câu" value={importTopic} onChange={(e) => setImportTopic(e.target.value)} />
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Độ khó mặc định</Label>
@@ -488,6 +732,11 @@ export default function QuestionBankPage() {
                 </Select>
               </div>
             </div>
+
+            <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer select-none">
+              <Checkbox checked={autoCreateExam} onCheckedChange={(c) => setAutoCreateExam(Boolean(c))} />
+              <span>Tự động tạo luôn thành 1 đề thi trong mục <strong>Thi thử</strong></span>
+            </label>
 
             <div className="flex flex-wrap items-center gap-2">
               <label className="inline-flex cursor-pointer items-center justify-center rounded-xl gradient-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-95">

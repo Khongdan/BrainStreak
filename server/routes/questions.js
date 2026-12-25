@@ -229,6 +229,28 @@ router.put("/:id", auth, async (req, res) => {
   }
 });
 
+// DELETE /api/questions/topic – xóa cả một chủ đề / bộ câu hỏi
+router.delete("/topic", auth, async (req, res) => {
+  const subject = String(req.query.subject ?? req.body?.subject ?? "").trim();
+  const topic = String(req.query.topic ?? req.body?.topic ?? "").trim();
+  if (!topic) return res.status(400).json({ error: "Thiếu tên chủ đề (topic)" });
+  try {
+    const result = subject
+      ? await db.query(
+          "DELETE FROM questions WHERE user_id = $1 AND subject = $2 AND topic = $3",
+          [req.userId, subject, topic]
+        )
+      : await db.query(
+          "DELETE FROM questions WHERE user_id = $1 AND topic = $2",
+          [req.userId, topic]
+        );
+    res.json({ ok: true, deleted: result.rowCount ?? 0 });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Lỗi server" });
+  }
+});
+
 // DELETE /api/questions/:id
 router.delete("/:id", auth, async (req, res) => {
   try {
